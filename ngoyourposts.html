@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TWELVER — Your Posts</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple:       #7E3F98;
+    --purple-light: #F0E8F5;
+    --purple-mid:   #9B5DB5;
+    --blue:         #1254A2;
+    --blue-light:   #E8EFF8;
+    --grad:         linear-gradient(135deg, #7E3F98, #1254A2);
+    --green:        #22C55E;
+    --green-light:  #F0FDF4;
+    --red:          #EF4444;
+    --red-light:    #FEF2F2;
+    --yellow:       #F59E0B;
+    --yellow-light: #FFFBEB;
+    --bg:           #F4F2EE;
+    --white:        #FBFBFB;
+    --black:        #0C0C0C;
+    --text:         #1A1A2E;
+    --text-2:       #6B6B80;
+    --border:       #E2E2EC;
+    --sidebar-w:    190px;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    font-size: 13px;
+  }
+
+  h1, h2, h3, h4, .syne { font-family: 'Syne', sans-serif; }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 10;
+  }
+  .sb-logo {
+    display: flex; align-items: center; gap: 7px;
+    padding: 16px 14px 12px;
+  }
+  .sb-logo-icon {
+    width: 26px; height: 26px; background: var(--purple-light);
+    border-radius: 7px; display: flex; align-items: center; justify-content: center;
+  }
+  .sb-logo-icon svg { width: 14px; height: 14px; }
+  .sb-logo span { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: -0.3px; }
+  .sb-logo .menu-icon { margin-left: auto; cursor: pointer; opacity: 0.35; }
+
+  .sb-user {
+    display: flex; align-items: center; gap: 8px;
+    margin: 0 10px 8px; padding: 9px 10px;
+    background: var(--bg); border-radius: 10px; cursor: pointer;
+  }
+  .sb-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--grad);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700; font-size: 11px; flex-shrink: 0;
+  }
+  .sb-user-info .ws { font-size: 10px; color: var(--text-2); }
+  .sb-user-info .nm { font-size: 12px; font-weight: 600; font-family: 'Syne', sans-serif; }
+  .sb-user .ch { margin-left: auto; color: var(--text-2); }
+
+  .sb-progress {
+    display: flex; align-items: center; gap: 8px;
+    margin: 0 10px 10px; padding: 8px 10px;
+    border: 1px solid var(--border); border-radius: 10px;
+  }
+  .prog-circle {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: conic-gradient(var(--purple) 72%, var(--border) 0);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8px; font-weight: 700; color: var(--purple); position: relative; flex-shrink: 0;
+  }
+  .prog-circle::before { content:''; position:absolute; inset:4px; background:var(--white); border-radius:50%; }
+  .prog-circle span { position: relative; z-index: 1; }
+  .sb-progress .lbl { font-size: 11px; font-weight: 500; }
+
+  .sb-nav { padding: 4px 10px; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+  .sb-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 8px;
+    font-size: 12px; font-weight: 500; color: var(--text-2);
+    cursor: pointer; transition: all 0.12s; text-decoration: none;
+  }
+  .sb-item:hover { background: var(--bg); color: var(--text); }
+  .sb-item.active { background: var(--purple-light); color: var(--purple); font-weight: 600; }
+  .sb-item svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .sb-item .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); margin-left: auto; }
+
+  .sb-wallet {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text-2); margin-top: auto;
+  }
+  .sb-wallet .amt { font-weight: 700; color: var(--text); font-family: 'Syne', sans-serif; }
+
+  .sb-post-btn {
+    margin: 10px; padding: 11px;
+    background: var(--grad);
+    color: white; border: none; border-radius: 10px;
+    font-size: 13px; font-weight: 700; font-family: 'Syne', sans-serif;
+    cursor: pointer; text-align: center; letter-spacing: 0.2px;
+  }
+
+  /* ─── MAIN ─── */
+  .main { margin-left: var(--sidebar-w); flex: 1; padding: 26px 30px; }
+
+  .page-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .page-top-left .pg-label {
+    font-size: 11px; font-weight: 600; color: var(--text-2);
+    text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 3px;
+  }
+  .page-top-left h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
+
+  .add-post-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 20px;
+    background: var(--grad);
+    color: white; border: none; border-radius: 10px;
+    font-size: 13px; font-weight: 700; font-family: 'Syne', sans-serif;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    letter-spacing: 0.2px;
+  }
+  .add-post-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(126,63,152,0.35); }
+
+  /* ─── STAT STRIP ─── */
+  .stat-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 14px; margin-bottom: 22px;
+  }
+  .strip-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .strip-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; flex-shrink: 0;
+  }
+  .strip-val { font-size: 19px; font-weight: 800; font-family: 'Syne', sans-serif; line-height: 1.2; }
+  .strip-key { font-size: 11px; color: var(--text-2); }
+  .strip-badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; margin-top: 3px; display: inline-block; }
+  .up { background: var(--green-light); color: var(--green); }
+  .down { background: var(--red-light); color: var(--red); }
+
+  /* ─── FILTERS ─── */
+  .filters {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+  }
+  .filter-tab {
+    padding: 7px 16px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    cursor: pointer; border: 1.5px solid var(--border); background: var(--white);
+    color: var(--text-2); transition: all 0.12s; font-family: 'Poppins', sans-serif;
+  }
+  .filter-tab.active { background: var(--purple); color: white; border-color: var(--purple); }
+  .search-wrap {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--white); border: 1.5px solid var(--border);
+    border-radius: 8px; padding: 7px 12px;
+  }
+  .search-wrap svg { width: 13px; height: 13px; color: var(--text-2); flex-shrink: 0; }
+  .search-wrap input { border: none; outline: none; font-size: 12px; font-family: 'Poppins', sans-serif; color: var(--text); background: transparent; width: 150px; }
+
+  /* ─── POSTS GRID ─── */
+  .posts-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+
+  .post-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    transition: box-shadow 0.15s, transform 0.15s;
+    cursor: pointer;
+  }
+  .post-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.08); transform: translateY(-2px); }
+
+  .post-img {
+    width: 100%; height: 160px; object-fit: cover;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px; position: relative;
+  }
+  .post-img .post-type-badge {
+    position: absolute; top: 10px; left: 10px;
+    font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+    font-family: 'Poppins', sans-serif;
+  }
+  .post-img .post-time {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(0,0,0,0.4); color: white;
+    font-size: 10px; padding: 3px 9px; border-radius: 20px;
+  }
+
+  .post-body { padding: 14px 16px 16px; }
+  .post-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 5px; line-height: 1.35; }
+  .post-excerpt { font-size: 11px; color: var(--text-2); line-height: 1.6; margin-bottom: 12px; }
+
+  .post-metrics {
+    display: flex; gap: 0; margin-bottom: 12px;
+    background: var(--bg); border-radius: 8px; overflow: hidden;
+  }
+  .metric-item {
+    flex: 1; padding: 8px 4px; text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .metric-item:last-child { border-right: none; }
+  .metric-item .mv { font-size: 14px; font-weight: 700; font-family: 'Syne', sans-serif; }
+  .metric-item .mk { font-size: 9px; color: var(--text-2); margin-top: 1px; }
+
+  .post-actions { display: flex; gap: 8px; }
+  .btn-analytics {
+    flex: 1; padding: 8px; border: none;
+    background: var(--grad); border-radius: 8px;
+    font-size: 12px; font-weight: 600; color: white;
+    cursor: pointer; font-family: 'Poppins', sans-serif;
+    transition: opacity 0.15s;
+  }
+  .btn-analytics:hover { opacity: 0.9; }
+  .btn-more {
+    width: 36px; height: 36px; border: 1.5px solid var(--border);
+    background: white; border-radius: 8px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: var(--text-2); flex-shrink: 0;
+  }
+  .btn-more:hover { border-color: var(--purple); color: var(--purple); }
+
+  /* ─── MODAL ─── */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(10,8,30,0.55); backdrop-filter: blur(4px);
+    z-index: 100; align-items: center; justify-content: center; padding: 20px;
+  }
+  .overlay.open { display: flex; }
+
+  .modal {
+    background: var(--white); border-radius: 20px;
+    width: 100%; max-width: 680px; max-height: 90vh;
+    overflow-y: auto; position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+  }
+
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: var(--white); z-index: 5;
+    border-radius: 20px 20px 0 0;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  }
+  .modal-header h2 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; margin-bottom: 3px; }
+  .modal-header p { font-size: 12px; color: var(--text-2); }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--bg); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; color: var(--text-2); flex-shrink: 0;
+  }
+  .modal-close:hover { background: var(--border); }
+
+  .modal-body { padding: 20px 24px; }
+
+  /* Post preview inside modal */
+  .modal-post-preview {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px; background: var(--bg); border-radius: 12px;
+    margin-bottom: 20px; border: 1px solid var(--border);
+  }
+  .modal-post-thumb {
+    width: 60px; height: 60px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; flex-shrink: 0;
+  }
+  .modal-post-preview h4 { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+  .modal-post-preview p { font-size: 11px; color: var(--text-2); }
+
+  /* Section title */
+  .sec-title {
+    font-size: 11px; font-weight: 700; color: var(--text-2);
+    text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sec-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  /* Analytics grid */
+  .analytics-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;
+  }
+  .ana-card {
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 12px; text-align: center;
+    background: var(--white);
+  }
+  .ana-card .icon { font-size: 20px; margin-bottom: 6px; }
+  .ana-card .val { font-size: 20px; font-weight: 800; font-family: 'Syne', sans-serif; }
+  .ana-card .lbl { font-size: 10px; color: var(--text-2); margin-top: 2px; }
+  .ana-card .chg { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; margin-top: 5px; display: inline-block; }
+
+  /* Reach bar */
+  .reach-bar-wrap { margin-bottom: 20px; }
+  .reach-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .reach-label { font-size: 12px; font-weight: 500; width: 80px; flex-shrink: 0; }
+  .reach-bg { flex: 1; background: var(--bg); border-radius: 99px; height: 8px; overflow: hidden; }
+  .reach-fill { height: 100%; border-radius: 99px; }
+  .reach-val { font-size: 12px; font-weight: 700; width: 45px; text-align: right; flex-shrink: 0; }
+
+  /* Comments section */
+  .comment-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .comment-item:last-child { border-bottom: none; }
+  .c-avatar {
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white;
+  }
+  .c-body { flex: 1; }
+  .c-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .c-name { font-size: 12px; font-weight: 600; font-family: 'Syne', sans-serif; }
+  .c-time { font-size: 10px; color: var(--text-2); }
+  .c-text { font-size: 12px; color: var(--text); line-height: 1.5; margin-bottom: 8px; }
+  .c-reply-input {
+    display: flex; align-items: center; gap: 8px; margin-top: 6px;
+  }
+  .c-reply-input input {
+    flex: 1; padding: 7px 12px; border: 1.5px solid var(--border); border-radius: 20px;
+    font-size: 12px; font-family: 'Poppins', sans-serif; outline: none;
+    transition: border-color 0.15s; background: var(--bg);
+  }
+  .c-reply-input input:focus { border-color: var(--purple); background: white; }
+  .c-reply-btn {
+    padding: 7px 14px; border: none; border-radius: 20px;
+    background: var(--grad); color: white;
+    font-size: 11px; font-weight: 600; font-family: 'Poppins', sans-serif;
+    cursor: pointer; white-space: nowrap;
+  }
+  .c-like-row { display: flex; gap: 12px; }
+  .c-action {
+    font-size: 11px; color: var(--text-2); cursor: pointer; font-weight: 500;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .c-action:hover { color: var(--purple); }
+
+  /* Modal footer */
+  .modal-footer {
+    padding: 14px 24px; border-top: 1px solid var(--border);
+    display: flex; gap: 10px; justify-content: flex-end;
+    position: sticky; bottom: 0; background: var(--white);
+    border-radius: 0 0 20px 20px;
+  }
+  .btn-close-modal {
+    padding: 10px 24px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 13px; font-weight: 600; font-family: 'Poppins', sans-serif;
+    cursor: pointer; background: white; color: var(--text);
+  }
+  .btn-boost {
+    padding: 10px 24px; border: none; border-radius: 10px;
+    background: var(--grad); color: white;
+    font-size: 13px; font-weight: 700; font-family: 'Syne', sans-serif;
+    cursor: pointer;
+  }
+
+  /* New Post Modal */
+  .np-modal {
+    background: var(--white); border-radius: 20px;
+    width: 100%; max-width: 560px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+  }
+  .np-body { padding: 20px 24px; }
+  .inp {
+    width: 100%; padding: 10px 13px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 13px; font-family: 'Poppins', sans-serif; color: var(--text);
+    outline: none; transition: border-color 0.15s; background: var(--bg);
+    margin-bottom: 10px;
+  }
+  .inp:focus { border-color: var(--purple); background: white; }
+  textarea.inp { resize: none; line-height: 1.6; }
+  .upload-box {
+    border: 2px dashed var(--border); border-radius: 12px;
+    padding: 22px; text-align: center; cursor: pointer;
+    background: var(--bg); transition: all 0.15s; margin-bottom: 10px;
+  }
+  .upload-box:hover { border-color: var(--purple); background: var(--purple-light); }
+  .upload-box p { font-size: 12px; color: var(--text-2); margin-top: 6px; }
+  .type-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .type-chip {
+    padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--border);
+    font-size: 12px; font-weight: 500; cursor: pointer; background: white;
+    font-family: 'Poppins', sans-serif; transition: all 0.12s;
+  }
+  .type-chip.active { background: var(--purple); color: white; border-color: var(--purple); }
+  .form-lbl { font-size: 12px; font-weight: 600; margin-bottom: 5px; display: block; }
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─── -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">
+      <svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="#7E3F98" stroke-width="1.5"/><path d="M4 7h6M7 4v6" stroke="#7E3F98" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <span>Twelver</span>
+    <div class="menu-icon">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="1.5" rx="1" fill="#888"/><rect x="2" y="7.5" width="9" height="1.5" rx="1" fill="#888"/><rect x="2" y="11" width="12" height="1.5" rx="1" fill="#888"/></svg>
+    </div>
+  </div>
+
+  <div class="sb-user">
+    <div class="sb-avatar">SM</div>
+    <div class="sb-user-info">
+      <div class="ws">Independent Workspace</div>
+      <div class="nm">Syed Mazhar</div>
+    </div>
+    <span class="ch">›</span>
+  </div>
+
+  <div class="sb-progress">
+    <div class="prog-circle"><span>72</span></div>
+    <span class="lbl">Complete Your Profile</span>
+  </div>
+
+  <nav class="sb-nav">
+    <a class="sb-item" href="#">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor"/><rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor"/><rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor"/></svg>
+      Home
+    </a>
+    <a class="sb-item" href="#">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Profile
+    </a>
+    <a class="sb-item" href="#">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M8 2a5 5 0 0 1 5 5c0 3 1.5 4 1.5 4h-13S3 10 3 7a5 5 0 0 1 5-5zm-1 10h2a1 1 0 0 1-2 0z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      Notifications
+      <span class="dot"></span>
+    </a>
+    <a class="sb-item" href="#">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M2 4h12v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4z" stroke="currentColor" stroke-width="1.5"/><path d="M2 4l6 5 6-5" stroke="currentColor" stroke-width="1.5"/></svg>
+      Messages
+    </a>
+    <a class="sb-item" href="#">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M8 2l1.5 3.5L13 6l-2.5 2.5.5 3.5L8 10.5 5 12l.5-3.5L3 6l3.5-.5L8 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      Run Campaign
+    </a>
+    <a class="sb-item active" href="#">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6M5 5.5h6M5 10.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Your Posts
+    </a>
+  </nav>
+
+  <div class="sb-wallet">
+    <div style="display:flex;align-items:center;gap:6px;">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M2 7h12" stroke="currentColor" stroke-width="1.5"/><circle cx="11.5" cy="10" r="1" fill="currentColor"/></svg>
+      Wallet
+    </div>
+    <span class="amt">$0.00</span>
+  </div>
+  <button class="sb-post-btn">Post a Job</button>
+</aside>
+
+<!-- ─── MAIN ─── -->
+<main class="main">
+
+  <div class="page-top">
+    <div class="page-top-left">
+      <div class="pg-label">NGO Dashboard</div>
+      <h1>Your Posts</h1>
+    </div>
+    <button class="add-post-btn" onclick="openNewPost()">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+      Add New Post
+    </button>
+  </div>
+
+  <!-- Stat Strip -->
+  <div class="stat-strip">
+    <div class="strip-card">
+      <div class="strip-icon" style="background:var(--purple-light)">📝</div>
+      <div>
+        <div class="strip-val">12</div>
+        <div class="strip-key">Total Posts</div>
+        <span class="strip-badge up">3 This Week</span>
+      </div>
+    </div>
+    <div class="strip-card">
+      <div class="strip-icon" style="background:var(--blue-light)">👁️</div>
+      <div>
+        <div class="strip-val">48.2K</div>
+        <div class="strip-key">Total Impressions</div>
+        <span class="strip-badge up">↑ 22%</span>
+      </div>
+    </div>
+    <div class="strip-card">
+      <div class="strip-icon" style="background:var(--green-light)">❤️</div>
+      <div>
+        <div class="strip-val">3,841</div>
+        <div class="strip-key">Total Reactions</div>
+        <span class="strip-badge up">↑ 18%</span>
+      </div>
+    </div>
+    <div class="strip-card">
+      <div class="strip-icon" style="background:var(--yellow-light)">💬</div>
+      <div>
+        <div class="strip-val">627</div>
+        <div class="strip-key">Total Comments</div>
+        <span class="strip-badge down">↓ 4%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <button class="filter-tab active">All Posts</button>
+    <button class="filter-tab">Published</button>
+    <button class="filter-tab">Drafts</button>
+    <button class="filter-tab">Campaigns</button>
+    <button class="filter-tab">Updates</button>
+    <div class="search-wrap">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input type="text" placeholder="Search posts…">
+    </div>
+  </div>
+
+  <!-- Posts Grid -->
+  <div class="posts-grid">
+
+    <!-- Post 1 -->
+    <div class="post-card" onclick="openAnalytics('post1')">
+      <div class="post-img" style="background:linear-gradient(135deg,#7E3F98,#1254A2)">
+        🏠
+        <span class="post-type-badge" style="background:var(--green);color:white">● Published</span>
+        <span class="post-time">2 days ago</span>
+      </div>
+      <div class="post-body">
+        <div class="post-title">Winter Shelter Drive — Help Us House 100 Families</div>
+        <div class="post-excerpt">As temperatures drop, hundreds of families need warm shelter. Your support can make a real difference this winter season.</div>
+        <div class="post-metrics">
+          <div class="metric-item"><div class="mv">12.4K</div><div class="mk">Views</div></div>
+          <div class="metric-item"><div class="mv">842</div><div class="mk">Likes</div></div>
+          <div class="metric-item"><div class="mv">134</div><div class="mk">Comments</div></div>
+          <div class="metric-item"><div class="mv">96</div><div class="mk">Shares</div></div>
+        </div>
+        <div class="post-actions">
+          <button class="btn-analytics" onclick="event.stopPropagation();openAnalytics('post1')">📊 View Analytics</button>
+          <button class="btn-more" onclick="event.stopPropagation()">⋯</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post 2 -->
+    <div class="post-card" onclick="openAnalytics('post2')">
+      <div class="post-img" style="background:linear-gradient(135deg,#F26522,#C94B00)">
+        🍲
+        <span class="post-type-badge" style="background:var(--green);color:white">● Published</span>
+        <span class="post-time">5 days ago</span>
+      </div>
+      <div class="post-body">
+        <div class="post-title">Ramadan Food Packs — Feeding 500 Families This Month</div>
+        <div class="post-excerpt">We are distributing essential food packages to underprivileged families. Every donation counts during this blessed month.</div>
+        <div class="post-metrics">
+          <div class="metric-item"><div class="mv">9.8K</div><div class="mk">Views</div></div>
+          <div class="metric-item"><div class="mv">1.2K</div><div class="mk">Likes</div></div>
+          <div class="metric-item"><div class="mv">218</div><div class="mk">Comments</div></div>
+          <div class="metric-item"><div class="mv">184</div><div class="mk">Shares</div></div>
+        </div>
+        <div class="post-actions">
+          <button class="btn-analytics" onclick="event.stopPropagation();openAnalytics('post2')">📊 View Analytics</button>
+          <button class="btn-more" onclick="event.stopPropagation()">⋯</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post 3 -->
+    <div class="post-card" onclick="openAnalytics('post3')">
+      <div class="post-img" style="background:linear-gradient(135deg,#1E3A5F,#2D7DD2)">
+        📚
+        <span class="post-type-badge" style="background:var(--yellow);color:white">✏️ Draft</span>
+        <span class="post-time">1 week ago</span>
+      </div>
+      <div class="post-body">
+        <div class="post-title">Education Scholarship Program — Applications Now Open</div>
+        <div class="post-excerpt">We are launching a scholarship program for underprivileged students. Applications are now being accepted for the 2026 academic year.</div>
+        <div class="post-metrics">
+          <div class="metric-item"><div class="mv">—</div><div class="mk">Views</div></div>
+          <div class="metric-item"><div class="mv">—</div><div class="mk">Likes</div></div>
+          <div class="metric-item"><div class="mv">—</div><div class="mk">Comments</div></div>
+          <div class="metric-item"><div class="mv">—</div><div class="mk">Shares</div></div>
+        </div>
+        <div class="post-actions">
+          <button class="btn-analytics" style="background:var(--bg);color:var(--text-2);border:1.5px solid var(--border);" onclick="event.stopPropagation()">✏️ Edit Draft</button>
+          <button class="btn-more" onclick="event.stopPropagation()">⋯</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post 4 -->
+    <div class="post-card" onclick="openAnalytics('post4')">
+      <div class="post-img" style="background:linear-gradient(135deg,#2D5016,#5A9216)">
+        🌿
+        <span class="post-type-badge" style="background:var(--green);color:white">● Published</span>
+        <span class="post-time">2 weeks ago</span>
+      </div>
+      <div class="post-body">
+        <div class="post-title">Community Clean-Up Drive — Join Us This Saturday</div>
+        <div class="post-excerpt">Together we can make our community cleaner and greener. Join our volunteer clean-up drive this weekend.</div>
+        <div class="post-metrics">
+          <div class="metric-item"><div class="mv">6.2K</div><div class="mk">Views</div></div>
+          <div class="metric-item"><div class="mv">524</div><div class="mk">Likes</div></div>
+          <div class="metric-item"><div class="mv">87</div><div class="mk">Comments</div></div>
+          <div class="metric-item"><div class="mv">62</div><div class="mk">Shares</div></div>
+        </div>
+        <div class="post-actions">
+          <button class="btn-analytics" onclick="event.stopPropagation();openAnalytics('post4')">📊 View Analytics</button>
+          <button class="btn-more" onclick="event.stopPropagation()">⋯</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post 5 -->
+    <div class="post-card" onclick="openAnalytics('post5')">
+      <div class="post-img" style="background:linear-gradient(135deg,#7E3F98,#F26522)">
+        🏥
+        <span class="post-type-badge" style="background:var(--green);color:white">● Published</span>
+        <span class="post-time">3 weeks ago</span>
+      </div>
+      <div class="post-body">
+        <div class="post-title">Free Medical Camp — Health Checkups for All</div>
+        <div class="post-excerpt">Our free medical camp provided checkups to over 300 community members last month. Thank you to all volunteers and donors.</div>
+        <div class="post-metrics">
+          <div class="metric-item"><div class="mv">11.8K</div><div class="mk">Views</div></div>
+          <div class="metric-item"><div class="mv">976</div><div class="mk">Likes</div></div>
+          <div class="metric-item"><div class="mv">143</div><div class="mk">Comments</div></div>
+          <div class="metric-item"><div class="mv">211</div><div class="mk">Shares</div></div>
+        </div>
+        <div class="post-actions">
+          <button class="btn-analytics" onclick="event.stopPropagation();openAnalytics('post5')">📊 View Analytics</button>
+          <button class="btn-more" onclick="event.stopPropagation()">⋯</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post 6 -->
+    <div class="post-card" onclick="openAnalytics('post6')">
+      <div class="post-img" style="background:linear-gradient(135deg,#1254A2,#22C55E)">
+        👧
+        <span class="post-type-badge" style="background:var(--green);color:white">● Published</span>
+        <span class="post-time">1 month ago</span>
+      </div>
+      <div class="post-body">
+        <div class="post-title">Child Welfare Update — 200 Children Supported This Quarter</div>
+        <div class="post-excerpt">We are proud to share that 200 children received educational support, meals and healthcare this quarter through your generous donations.</div>
+        <div class="post-metrics">
+          <div class="metric-item"><div class="mv">8.0K</div><div class="mk">Views</div></div>
+          <div class="metric-item"><div class="mv">297</div><div class="mk">Likes</div></div>
+          <div class="metric-item"><div class="mv">45</div><div class="mk">Comments</div></div>
+          <div class="metric-item"><div class="mv">74</div><div class="mk">Shares</div></div>
+        </div>
+        <div class="post-actions">
+          <button class="btn-analytics" onclick="event.stopPropagation();openAnalytics('post6')">📊 View Analytics</button>
+          <button class="btn-more" onclick="event.stopPropagation()">⋯</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ─── ANALYTICS POPUP ─── -->
+<div class="overlay" id="analyticsOverlay" onclick="closeOnOverlay(event,'analyticsOverlay')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2>Post Analytics</h2>
+        <p>Detailed performance breakdown for this post</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('analyticsOverlay')">✕</button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- Post Preview -->
+      <div class="modal-post-preview">
+        <div class="modal-post-thumb" style="background:linear-gradient(135deg,#7E3F98,#1254A2)">🏠</div>
+        <div>
+          <h4>Winter Shelter Drive — Help Us House 100 Families</h4>
+          <p>Published · 2 days ago · 📍 Islamabad, Rawalpindi</p>
+        </div>
+      </div>
+
+      <!-- Analytics Cards -->
+      <div class="sec-title">Performance Overview</div>
+      <div class="analytics-grid">
+        <div class="ana-card">
+          <div class="icon">👁️</div>
+          <div class="val">12.4K</div>
+          <div class="lbl">Impressions</div>
+          <span class="chg up">↑ 28%</span>
+        </div>
+        <div class="ana-card">
+          <div class="icon">❤️</div>
+          <div class="val">842</div>
+          <div class="lbl">Likes</div>
+          <span class="chg up">↑ 14%</span>
+        </div>
+        <div class="ana-card">
+          <div class="icon">💬</div>
+          <div class="val">134</div>
+          <div class="lbl">Comments</div>
+          <span class="chg up">↑ 9%</span>
+        </div>
+        <div class="ana-card">
+          <div class="icon">🔁</div>
+          <div class="val">96</div>
+          <div class="lbl">Shares</div>
+          <span class="chg up">↑ 31%</span>
+        </div>
+        <div class="ana-card">
+          <div class="icon">🙏</div>
+          <div class="val">214</div>
+          <div class="lbl">Reacts</div>
+          <span class="chg up">↑ 20%</span>
+        </div>
+        <div class="ana-card">
+          <div class="icon">🖱️</div>
+          <div class="val">4.8%</div>
+          <div class="lbl">Click Rate</div>
+          <span class="chg down">↓ 2%</span>
+        </div>
+      </div>
+
+      <!-- Reach Breakdown -->
+      <div class="sec-title">Reach Breakdown</div>
+      <div class="reach-bar-wrap">
+        <div class="reach-row">
+          <span class="reach-label">Islamabad</span>
+          <div class="reach-bg"><div class="reach-fill" style="width:72%;background:var(--purple)"></div></div>
+          <span class="reach-val">8,928</span>
+        </div>
+        <div class="reach-row">
+          <span class="reach-label">Rawalpindi</span>
+          <div class="reach-bg"><div class="reach-fill" style="width:45%;background:var(--blue)"></div></div>
+          <span class="reach-val">5,580</span>
+        </div>
+        <div class="reach-row">
+          <span class="reach-label">Lahore</span>
+          <div class="reach-bg"><div class="reach-fill" style="width:28%;background:#F26522"></div></div>
+          <span class="reach-val">3,472</span>
+        </div>
+        <div class="reach-row">
+          <span class="reach-label">Other</span>
+          <div class="reach-bg"><div class="reach-fill" style="width:18%;background:var(--green)"></div></div>
+          <span class="reach-val">2,232</span>
+        </div>
+      </div>
+
+      <!-- Comments & Reply -->
+      <div class="sec-title">Recent Comments</div>
+
+      <div class="comment-item">
+        <div class="c-avatar" style="background:linear-gradient(135deg,#7E3F98,#1254A2)">AK</div>
+        <div class="c-body">
+          <div class="c-head">
+            <span class="c-name">Ahmad Khan</span>
+            <span class="c-time">2 hours ago</span>
+          </div>
+          <div class="c-text">MashaAllah great initiative! May Allah bless your team. Will definitely donate this week. 🤲</div>
+          <div class="c-like-row">
+            <span class="c-action">❤️ 12</span>
+            <span class="c-action">👍 Reply</span>
+          </div>
+          <div class="c-reply-input">
+            <input type="text" placeholder="Reply to Ahmad…">
+            <button class="c-reply-btn">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="comment-item">
+        <div class="c-avatar" style="background:linear-gradient(135deg,#F26522,#C94B00)">SR</div>
+        <div class="c-body">
+          <div class="c-head">
+            <span class="c-name">Sara Raza</span>
+            <span class="c-time">5 hours ago</span>
+          </div>
+          <div class="c-text">Shared this with my entire network. Everyone should support this cause. JazakAllah khair to the whole team! ❤️</div>
+          <div class="c-like-row">
+            <span class="c-action">❤️ 8</span>
+            <span class="c-action">👍 Reply</span>
+          </div>
+          <div class="c-reply-input">
+            <input type="text" placeholder="Reply to Sara…">
+            <button class="c-reply-btn">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="comment-item">
+        <div class="c-avatar" style="background:linear-gradient(135deg,#22C55E,#16A34A)">ZA</div>
+        <div class="c-body">
+          <div class="c-head">
+            <span class="c-name">Zain Ali</span>
+            <span class="c-time">Yesterday</span>
+          </div>
+          <div class="c-text">How can we volunteer for this? Please share contact details or a sign-up link!</div>
+          <div class="c-like-row">
+            <span class="c-action">❤️ 3</span>
+            <span class="c-action">👍 Reply</span>
+          </div>
+          <div class="c-reply-input">
+            <input type="text" placeholder="Reply to Zain…">
+            <button class="c-reply-btn">Send</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-close-modal" onclick="closeModal('analyticsOverlay')">Close</button>
+      <button class="btn-boost">🚀 Boost This Post</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── NEW POST MODAL ─── -->
+<div class="overlay" id="newPostOverlay" onclick="closeOnOverlay(event,'newPostOverlay')">
+  <div class="np-modal">
+    <div class="modal-header">
+      <div>
+        <h2>Add New Post</h2>
+        <p>Create and publish a post to your community</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('newPostOverlay')">✕</button>
+    </div>
+    <div class="np-body">
+      <label class="form-lbl">Post Type</label>
+      <div class="type-chips">
+        <button class="type-chip active" onclick="toggleType(this)">📢 Announcement</button>
+        <button class="type-chip" onclick="toggleType(this)">🎯 Campaign Update</button>
+        <button class="type-chip" onclick="toggleType(this)">📰 News</button>
+        <button class="type-chip" onclick="toggleType(this)">🙏 Thank You</button>
+        <button class="type-chip" onclick="toggleType(this)">📊 Report</button>
+      </div>
+      <label class="form-lbl">Post Title *</label>
+      <input class="inp" type="text" placeholder="Enter a clear, engaging title…">
+      <label class="form-lbl">Content *</label>
+      <textarea class="inp" rows="4" placeholder="Write your post content here…"></textarea>
+      <label class="form-lbl">Media (optional)</label>
+      <div class="upload-box">
+        <div style="font-size:26px">🖼️</div>
+        <p>Upload image or video · PNG, JPG, MP4 · Max 10MB</p>
+      </div>
+      <label class="form-lbl">Tags</label>
+      <input class="inp" type="text" placeholder="e.g. shelter, relief, volunteer (comma separated)">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-close-modal" onclick="closeModal('newPostOverlay')">Save as Draft</button>
+      <button class="btn-boost">Publish Now →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openAnalytics(postId) {
+    document.getElementById('analyticsOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function openNewPost() {
+    document.getElementById('newPostOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function closeOnOverlay(e, id) {
+    if (e.target === document.getElementById(id)) closeModal(id);
+  }
+  function toggleType(el) {
+    document.querySelectorAll('.type-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+  document.querySelectorAll('.filter-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
